@@ -22,7 +22,10 @@ async function blogByTitleHandler(req,res){
 }
 
 async function blogByIdHandler(req,res){
-    const blogId=req.params.blogId;
+    const blogId=req.params.blogId || req.query.blogId;
+    if(!blogId){
+        return res.status(400).json({message:"blogId is required"});
+    } 
     const blog=await Blog.findById(blogId).populate("user","username");
     res.status(200).json({message:"Blog fetched successfully",data:blog});
 }
@@ -34,7 +37,10 @@ async function deleteBlogHandler(req,res){
 }
 
 async function blogWithCommentsHandler(req,res){
-    const {blogId}=req.params;
+    const blogId=req.params.blogId || req.query.blogId;
+    if(!blogId){
+        return res.status(400).json({message:"blogId is required"});
+    }
     const data=await Blog.findById((blogId)).populate({
         path:"comments",
         match:{parentComment:null},

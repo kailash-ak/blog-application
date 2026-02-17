@@ -6,7 +6,7 @@ const commentRouter=express.Router();
 
 commentRouter.post("/create",authMiddleware,createComment);
 commentRouter.post("/create/:blogId",authMiddleware,createComment);
-commentRouter.delete("/delete/:blogId/:commentId",authMiddleware,roleBasedMiddleware,deleteComment);
+commentRouter.delete("/delete",authMiddleware,roleBasedMiddleware,deleteComment);
 //to get replies with parent comment
 commentRouter.get("/:blogId/:commentId/replies",authMiddleware,getReplies);
 
