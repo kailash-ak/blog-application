@@ -10,7 +10,7 @@ commentRouter.delete("/delete",authMiddleware,roleBasedMiddleware,deleteComment)
 //to get replies with parent comment
 commentRouter.get("/:blogId/:commentId/replies",authMiddleware,getReplies);
 
-commentRouter.post("/:blogId/:commentId/replies",authMiddleware,createReply);
+commentRouter.post("/replies/create",authMiddleware,createReply);
 commentRouter.delete("/:blogId/:parentCommentId/replies/:replyId",authMiddleware,roleBasedMiddleware,deleteReply);
 
 export {commentRouter};

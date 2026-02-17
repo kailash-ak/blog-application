@@ -2,7 +2,7 @@ import {Comment} from "../models/comment.models.js";
 
 async function createComment(req,res){
     const blogId=req.params.blogId || req.query.blogId;
-    const {content}=req.body;
+    const content=typeof req.body?.content==="string" ? req.body.content.trim() : "";
     if(!blogId){
         return res.status(400).json({message:"blogId is required"});
     }
@@ -22,7 +22,11 @@ async function createComment(req,res){
 }
 
 async function deleteComment(req,res){
-    const {blogId,commentId}=req.params;
+    const blogId=req.query.blogId;
+    const commentId=req.query.commentId;
+    if(!blogId || !commentId){
+        return res.status(400).json({message:"blogId and commentId are required"});
+    }
     await Comment.findOneAndDelete({
         _id:commentId,
         blog:blogId
@@ -42,11 +46,18 @@ async function getReplies(req,res){
 
 // to create nested replies
 async function createReply(req,res){
-    const {blogId,commentId}=req.params;
+    const blogId=req.query.blogId;
+    const commentId=req.query.commentId;
+     if(!blogId || !commentId){
+        return res.status(400).json({message:"blogId and commentId are required"});
+    }
     const userId=req.user?._id || req.user?.id;
-    const {content}=req.body;
+    const content=typeof req.body?.content==="string" ? req.body.content.trim() : "";
     if(!userId){
         return res.status(401).json({message:"Unauthorized user"});
+    }
+    if(!content){
+        return res.status(400).json({message:"content is required"});
     }
     await Comment.create({
         content:content,
