@@ -16,7 +16,16 @@ const userSchema=new mongoose.Schema({
         type:String,
         required:[true,"Password must be provided"]
     }
-},{timestamps:true});
+},{timestamps:true,
+    toJSON:{virtuals:true},
+    toObject:{virtuals:true}
+});
+
+userSchema.virtual("blogs",{
+    ref:"Blog",
+    localField:"_id",
+    foreignField:"user"
+});
 
 userSchema.pre("save",async function(next){
     if(!this.isModified("password")) return next();
