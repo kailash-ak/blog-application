@@ -1,4 +1,5 @@
 import {User} from '../models/user.models.js';
+import {redis} from "../config/redis.js";
 async function loginHandler(req,res){
     const {email,password}=req.body;
     if (!email || !password){
@@ -64,7 +65,10 @@ async function profileHandler(req,res){
 
 }
 
-function logoutHandler(req,res){
+async function logoutHandler(req,res){
+    const token=req.cookies.access_token;
+    const time_left=req.user.expMath.floor(Date.now()/1000);
+    await redis.set(`blocklist_${token}`,"blocked","EX",time_left)
     res.clearCookie("access_token",{
         httpOnly:true,
         sameSite:"strict",
