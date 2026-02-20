@@ -13,6 +13,10 @@ const blogSchema=new mongoose.Schema({
         type:mongoose.Schema.Types.ObjectId,
         ref:"User"
     },
+    tags: {
+        type:[String],
+        default:[]
+    },
     role:{
         type:String,
         enum:["admin","user"],
