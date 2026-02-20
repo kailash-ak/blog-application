@@ -1,5 +1,6 @@
 import {Blog} from "../models/blog.models.js";
 import {User} from "../models/user.models.js";
+import {redis} from "../config/redis.js";
 async function createBlogHandler(req,res){
     const userId=req.user?._id || req.user?.id;
     if(!userId){
@@ -53,14 +54,29 @@ async function searchBlogHandler(req,res){
     const title=req.query.title;
     const username=req.query.username;
     if (title){
+        const cached_key=`cached_blogs:${title}`;
+        const cached=await redis.get(cached_key);
+        if(cached)
+        {
+            console.log("Cache hit");
+            return res.status(200).json({message:"Blogs fetched successfully",data:JSON.parse(cached)});
+        }
         const blogs=await Blog.find({title:{$regex:title,$options:"i"}}).populate("user","username");
+        await redis.set(cached_key,JSON.stringify(blogs),"EX",60);
         return res.status(200).json({message:"Blogs fetched successfully",data:blogs});
     }
     if(username){
-        const author=await User.findOne({username}).select("-password email").populate("blogs");
+        const cached_key=`cached_author:${username}`
+        const cached=await redis.get(cached_key);
+        if (cached){
+            console.log("Cache hit");
+            return res.status(200).json({message:"Author blogs fetched successfully",data:JSON.parse(cached)});
+        }
+        const author=await User.findOne({username:{$regex:`^${username}$`,$options:"i"}}).select("username email").populate("blogs");
         if(!author){
             return res.status(404).json({message:"Author not found"});
         }
+        await redis.set(cached_key,JSON.stringify(author.blogs),"EX",60);
         return res.status(200).json({message:"Author blogs fetched successfully",data:author.blogs});
     }
     return res.status(400).json({message:"Please provide title or username to search"});
